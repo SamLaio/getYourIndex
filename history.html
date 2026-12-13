@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>瀏覽紀錄 · getYourIndex</title>
+  <link rel="stylesheet" href="history.css">
+</head>
+<body>
+  <main>
+
+    <form role="search">
+      <input type="search" placeholder="搜尋標題或網址" aria-label="搜尋標題或網址" autofocus autocomplete="off">
+      <button>搜尋</button>
+    </form>
+    <nav aria-label="日期範圍"><h1>瀏覽紀錄</h1></nav>
+    <section>
+      <div class="columns"><span>名稱</span><span>造訪時間 ↓</span><span>網址</span></div>
+      <p role="status"></p>
+      <ol></ol>
+      <button id="more" hidden>載入更多</button>
+    </section>
+  </main>
+  <script src="common.js"></script>
+  <script src="rail.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>

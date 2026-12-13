@@ -89,3 +89,23 @@ const actionApi = ext.action ?? ext.browserAction;
 actionApi?.onClicked?.addListener(() => {
   openOptions().catch(() => {});
 });
+
+if (supportsRail) {
+  ext.tabs.onUpdated.addListener(async (id, change, tab) => {
+    if (change.status !== "complete" || tab.incognito || !webHome(tab.url)) return;
+    try {
+      if (tab.url !== await activeRailHome()) return;
+      await ext.scripting.executeScript({ target: { tabId: id }, files: ["rail.js"] });
+    } catch {
+      // Firefox blocks injection on privileged sites and tabs may already be gone.
+    }
+  });
+
+  ext.runtime.onMessage.addListener(async (message, sender) => {
+    if (message !== "open-history" || !sender.tab || sender.tab.incognito || sender.frameId !== 0) return;
+    const home = await activeRailHome();
+    if (home && sender.url === home) {
+      await ext.tabs.update(sender.tab.id, { url: ext.runtime.getURL("history.html") });
+    }
+  });
+}

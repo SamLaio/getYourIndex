@@ -1,0 +1,39 @@
+:root { color-scheme: dark; font: 14px/1.4 system-ui, sans-serif; color: #fbfbfe; background: #1c1b22; }
+* { box-sizing: border-box; }
+body, h1, ol { margin: 0; }
+main { display: grid; height: 100dvh; grid-template: auto 1fr / clamp(160px, 16vw, 270px) minmax(0,1fr); }
+[data-rail="right"] main { padding-right: 52px; }
+[data-rail="left"] main { padding-left: 52px; }
+[data-rail="top"] main { padding-top: 52px; }
+[data-rail="bottom"] main { padding-bottom: 52px; }
+form { grid-column: 1/-1; display: flex; gap: 8px; padding: 12px; background: #23222b; }
+input, button { font: inherit; color: inherit; background: #42414d; border: 0; padding: 7px 16px; border-radius: 4px; }
+input { flex: 1; min-width: 0; background: #15141a; border: 1px solid #777680; }
+button { cursor: pointer; }
+nav, section { overflow: auto; }
+nav { background: #23222b; border-right: 1px solid #83818c; }
+h1, .columns { font: inherit; background: #2b2a33; position: sticky; top: 0; border-block: 1px solid #777680; }
+h1, span { padding: 7px 10px; }
+nav button { display: block; background: transparent; width: 100%; text-align: left; padding-left: 15%; border-radius: 0; }
+nav button::before { content: "◷"; margin-right: 8px; color: #c4c3cb; }
+button:hover, a:hover { background: #393843; }
+nav [aria-pressed=true] { background: #5b5b66; }
+ol { padding: 0; list-style: none; }
+.columns, a { display: grid; grid-template-columns: 40% 170px minmax(0,1fr); }
+.columns span + span { border-left: 1px solid #777680; }
+a { color: inherit; text-decoration: none; }
+a span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-block: 6px; }
+a span:first-child::before { content: "◎"; margin-right: 8px; }
+a:focus, a:active { background: #00c8e6; color: #15141a; outline-offset: -2px; }
+p, #more { margin: 16px; }
+p:empty { display: none; }
+@media (max-width: 760px) {
+  main { grid-template: auto auto 1fr / minmax(0,1fr); }
+  nav { display: flex; white-space: nowrap; }
+  nav button { padding: 8px; }
+  h1 { display: none; }
+  .columns, a { grid-template-columns: minmax(0,1fr) auto; }
+  .columns span:last-child { display: none; }
+  a span:last-child { grid-column: 1/-1; padding-top: 0; color: #bfbec9; }
+  a span:nth-child(2) { font-size: 12px; }
+}

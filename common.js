@@ -164,3 +164,41 @@ async function getBrowserHomepageUrl() {
     return "";
   }
 }
+
+const supportsRail = ext.runtime.getManifest().optional_permissions?.includes("history");
+
+function webHome(value) {
+  try {
+    const url = new URL(value);
+    if (/^https?:$/.test(url.protocol) && !url.username && !url.password) return url.href;
+  } catch {
+    // An empty or incomplete address cannot host the rail.
+  }
+  return "";
+}
+
+function railPermissions(home) {
+  const { protocol, hostname } = new URL(home);
+  return { permissions: ["history", "scripting"], origins: [protocol + "//" + hostname + "/*"] };
+}
+
+async function activeRailHome() {
+  const { railHome } = await ext.storage.local.get("railHome");
+  if (!railHome) return "";
+  const { launchMode, homeUrl } = await getLaunchSettings();
+  const home = launchMode === LAUNCH_MODES.homepage ? await getBrowserHomepageUrl()
+    : launchMode === LAUNCH_MODES.custom ? homeUrl : "";
+  if (webHome(home) !== railHome) return "";
+  return await ext.permissions.contains(railPermissions(railHome)) ? railHome : "";
+}
+
+async function saveRailHome(railHome, railPosition) {
+  const { railHome: previous } = await ext.storage.local.get("railHome");
+  await ext.storage.local.set(railPosition ? { railHome, railPosition } : { railHome });
+  if (!previous || previous === railHome) return;
+  const old = railPermissions(previous);
+  if (!railHome) await ext.permissions.remove(old);
+  else if (old.origins[0] !== railPermissions(railHome).origins[0]) {
+    await ext.permissions.remove({ origins: old.origins });
+  }
+}

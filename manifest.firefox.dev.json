@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "getYourIndex",
   "short_name": "getYourIndex",
-  "version": "0.5",
+  "version": "0.6",
   "author": "SamLiao",
-  "description": "Configure what happens when a new tab is opened.",
+  "description": "自訂 Firefox 新分頁開啟的網址，或保留原本的行為。可選用懸浮頁籤，在首頁與瀏覽紀錄之間切換。",
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",
@@ -12,6 +12,8 @@
     "128": "icon128.png"
   },
   "permissions": ["storage", "tabs", "browserSettings"],
+  "optional_permissions": ["history", "scripting"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
   "browser_specific_settings": {
     "gecko": {
       "id": "getyourindex@samliao",

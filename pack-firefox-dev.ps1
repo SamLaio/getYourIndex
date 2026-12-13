@@ -1,16 +1,20 @@
 $ErrorActionPreference = 'Stop'
 
 $root = $PSScriptRoot
-$release = Join-Path $root 'release'
 $stage = Join-Path $root '_firefox_dev_pack'
 $manifest = Join-Path $root 'manifest.firefox.dev.json'
-$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$zipPath = Join-Path $release "getYourIndex-firefox-dev-$stamp.zip"
-$xpiPath = Join-Path $release "getYourIndex-firefox-dev-$stamp.xpi"
-
 if (-not (Test-Path -LiteralPath $manifest)) {
   throw "Missing manifest: $manifest"
 }
+
+$version = (Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).version
+if ($version -notmatch '^[0-9]+(\.[0-9]+){0,3}$') {
+  throw "Invalid manifest version: $version"
+}
+$release = Join-Path $root "release/v$version/dev"
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$zipPath = Join-Path $release "getYourIndex-firefox-dev-$stamp.zip"
+$xpiPath = Join-Path $release "getYourIndex-firefox-dev-$stamp.xpi"
 
 if (Test-Path -LiteralPath $stage) {
   Remove-Item -LiteralPath $stage -Recurse -Force
@@ -26,6 +30,10 @@ try {
     'options.html',
     'options.css',
     'options.js',
+    'rail.js',
+    'history.html',
+    'history.css',
+    'history.js',
     'icon16.png',
     'icon32.png',
     'icon48.png',

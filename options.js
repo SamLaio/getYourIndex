@@ -10,6 +10,10 @@ const browserNote = document.getElementById("browser-note");
 const clearBtn = document.getElementById("clear-btn");
 const status = document.getElementById("status");
 
+const railOptions = document.getElementById("rail-options");
+const railEnabled = document.getElementById("rail-enabled");
+const railPosition = document.getElementById("rail-position");
+let browserHome = "";
 let savedHomeUrl = "";
 
 function selectedMode() {
@@ -22,6 +26,7 @@ function setStatus(message, isError = false) {
 }
 
 function syncCustomVisibility() {
+  railOptions.hidden = !supportsRail || selectedMode() === LAUNCH_MODES.native;
   customWrap.hidden = selectedMode() !== LAUNCH_MODES.custom;
 }
 
@@ -71,6 +76,12 @@ async function loadSettings() {
   customInput.value = homeUrl;
   syncCustomSummary(homeUrl);
   syncCustomVisibility();
+  if (supportsRail) {
+    const saved = await ext.storage.local.get("railPosition");
+    railPosition.value = saved.railPosition || "right";
+    browserHome = await getBrowserHomepageUrl();
+    railEnabled.checked = Boolean(await activeRailHome());
+  }
   await syncBrowserNote();
 }
 
@@ -87,6 +98,8 @@ clearBtn.addEventListener("click", async () => {
   savedHomeUrl = "";
   await setHomeUrl("");
   if (selectedMode() === LAUNCH_MODES.custom) {
+    if (supportsRail) await saveRailHome("");
+    railEnabled.checked = false;
     modeInputs[0].checked = true;
     await setLaunchMode(LAUNCH_MODES.native);
     syncCustomVisibility();
@@ -113,6 +126,25 @@ optionsForm.addEventListener("submit", async (event) => {
     }
   }
 
+  let railHome = "";
+  if (!railOptions.hidden && railEnabled.checked) {
+    railHome = webHome(launchMode === LAUNCH_MODES.custom ? nextHomeUrl : browserHome);
+    if (!railHome) {
+      setStatus("懸浮頁籤需要一般 HTTP 或 HTTPS 首頁。請更換網址或取消勾選。", true);
+      return;
+    }
+    try {
+      // Firefox requires a user gesture, before any asynchronous settings reads.
+      if (!await ext.permissions.request(railPermissions(railHome))) {
+        setStatus("未取得頁籤權限，設定未儲存。", true);
+        return;
+      }
+    } catch {
+      setStatus("無法取得頁籤權限，請確認首頁網址及 Firefox 權限。", true);
+      return;
+    }
+  }
+
   if (launchMode === LAUNCH_MODES.homepage) {
     if (!supportsHomepageMode()) {
       setStatus("這個瀏覽器無法讀取首頁設定，請改用自訂網址。", true);
@@ -131,6 +163,7 @@ optionsForm.addEventListener("submit", async (event) => {
     homeUrl: nextHomeUrl,
   });
 
+  if (supportsRail) await saveRailHome(railHome, railPosition.value);
   savedHomeUrl = saved.homeUrl;
   syncCustomSummary(saved.homeUrl);
   setStatus("已儲存。");

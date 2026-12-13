@@ -1,14 +1,18 @@
 $ErrorActionPreference = 'Stop'
 
 $root = $PSScriptRoot
-$release = Join-Path $root 'release'
 $stage = Join-Path $root '_chrome_pack'
 $manifest = Join-Path $root 'manifest.chrome.json'
-$zipPath = Join-Path $release 'getYourIndex-chrome.zip'
-
 if (-not (Test-Path -LiteralPath $manifest)) {
   throw "Missing manifest: $manifest"
 }
+
+$version = (Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).version
+if ($version -notmatch '^[0-9]+(\.[0-9]+){0,3}$') {
+  throw "Invalid manifest version: $version"
+}
+$release = Join-Path $root "release/v$version"
+$zipPath = Join-Path $release 'getYourIndex-chrome.zip'
 
 if (Test-Path -LiteralPath $stage) {
   Remove-Item -LiteralPath $stage -Recurse -Force

@@ -302,3 +302,10 @@ button[type="submit"] {
     margin-left: 0;
   }
 }
+
+#rail-options { margin-top: 22px; }
+#rail-options label { font-weight: 700; cursor: pointer; }
+#rail-enabled { accent-color: #20659a; width: 17px; height: 17px; vertical-align: middle; }
+#rail-options p { margin: 6px 0 0 26px; }
+.rail-position { display: flex; align-items: center; gap: 12px; margin: 12px 0 12px 26px; }
+#rail-position { padding: 8px 12px; font: inherit; color: var(--text); background: white; border: 1px solid var(--line); border-radius: 10px; }
